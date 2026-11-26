@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>متجر الاشتراكات</title>
+<meta name="description" content="متجر الاشتراكات الرقمية — البث، الموسيقى، الألعاب، الذكاء الاصطناعي، التصميم والمزيد. الأسعار بالدرهم الإماراتي.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=1.0.0">
+<script>(function(){var t=localStorage.getItem('ss_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;var l=localStorage.getItem('ss_lang')||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';})();</script>
+</head>
+<body>
+<div id="sampleBar" class="sample-bar" hidden></div>
+<div id="announce" class="announce" hidden></div>
+<header class="nav"><div class="wrap">
+  <a href="#/" class="brand"><span class="logo" id="logoI"></span><span id="brandName">متجر الاشتراكات</span></a>
+  <nav class="nav-links" id="navLinks"></nav>
+  <button class="nbtn" id="searchBtn" aria-label="Search"></button>
+  <button class="nbtn txt" id="langBtn" aria-label="Language">EN</button>
+  <button class="nbtn" id="themeBtn" aria-label="Theme"></button>
+  <a class="nbtn" id="cartBtn" href="#/cart" aria-label="Cart"><span class="badge" id="cartCount">0</span></a>
+  <button class="nbtn" id="menuBtn" aria-label="Menu"></button>
+</div></header>
+<div class="drawer" id="drawer"><button class="nbtn x" id="drawerX" aria-label="Close"></button><div id="drawerLinks"></div></div>
+<div class="search-ov" id="searchOv"><button class="nbtn" id="searchX" style="position:absolute;top:10px;inset-inline-end:14px" aria-label="Close"></button><div class="box"><input id="searchIn" autocomplete="off" enterkeyhint="search"><div class="res" id="searchRes"></div></div></div>
+<main id="app"></main>
+<div class="mbar" id="mbar"></div>
+<footer><div class="wrap" id="footer"></div></footer>
+<div class="toast" id="toast"></div>
+<script src="assets/config.js?v=1.0.0"></script>
+<script src="assets/icons.js?v=1.0.0"></script>
+<script src="assets/app.js?v=1.0.0"></script>
+</body>
+</html>
