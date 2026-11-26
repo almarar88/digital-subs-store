@@ -52,7 +52,7 @@ function draw() {
   const tabs = [['orders', 'الطلبات'], ['complaints', 'الشكاوى' + (nNew ? ` <span class="nb">${nNew}</span>` : '')], ['products', 'المنتجات'], ['cats', 'الأقسام'], ['settings', 'الإعدادات']];
   adm.innerHTML = `<div class="tabs">${tabs.map(([k, l]) => `<button class="chip ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div><div id="pane"></div>`;
   $$('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', tab === 'complaints' ? '#complaints' : '#'); draw(); });
-  document.title = (nNew ? `(${nNew}) ` : '') + 'لوحة التحكم — تزيد';
+  document.title = (nNew ? `(${nNew}) ` : '') + 'لوحة التحكم — كود';
   ({ orders, complaints, products, cats, settings })[tab]();
 }
 

@@ -69,7 +69,7 @@ async function load() {
   } catch (e) {
     console.warn('DB unreachable, using bundled sample data', e);
     const d = await fetch('data/sample.json').then(r => r.json());
-    S.settings = { store_name_ar: 'تزيد', store_name_en: 'Tazeed', show_sample_banner: true, whatsapp: '' };
+    S.settings = { store_name_ar: 'كود', store_name_en: 'Code', show_sample_banner: true, whatsapp: '' };
     S.cats = d.categories; S.products = d.products; S.offline = true;
   }
   S.products.forEach(p => { p.plans = (p.plans || []).filter(x => x.active !== false).sort((a, b) => a.sort - b.sort); });
@@ -311,7 +311,7 @@ const notFound = () => `<div class="wrap empty" style="padding:100px 0"><h1 styl
 function chrome() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   const sn = L(S.settings, 'store_name'); document.title = sn;
-  const isTz = /^tazeed$/i.test(S.settings.store_name_en || '');
+  const isTz = /^code$/i.test(S.settings.store_name_en || '');
   $('#brandName').innerHTML = isTz ? window.BRAND.wordmark : esc(sn);
   $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
   $('#themeBtn').innerHTML = icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', 20);
@@ -328,7 +328,7 @@ function chrome() {
   $('#footer').innerHTML = `<div class="cols"><div><h5>${t('store')}</h5><a href="#/all">${t('all')}</a>${S.cats.slice(0, 4).map(c => `<a href="#/c/${c.id}">${esc(L(c, 'name'))}</a>`).join('')}</div>
    <div><h5>${t('support')}</h5><a href="#/how">${t('how')}</a><a href="#/faq">${t('faq')}</a>${S.settings.whatsapp ? `<a href="${waLink(S.settings.whatsapp, '')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
    <div><h5>${t('legal')}</h5><a href="#/terms">${t('terms')}</a><a href="#/refund">${t('refund')}</a></div></div>
-   <div class="legal">${/^tazeed$/i.test(S.settings.store_name_en || '') ? `<div class="foot-logo">${window.BRAND.lockup}</div>` : ''}<p>${t('footerNote')}</p><p style="margin-top:6px">© ${new Date().getFullYear()} ${esc(sn)}. ${t('rights')}.</p></div>`;
+   <div class="legal">${/^code$/i.test(S.settings.store_name_en || '') ? `<div class="foot-logo">${window.BRAND.lockup}</div>` : ''}<p>${t('footerNote')}</p><p style="margin-top:6px">© ${new Date().getFullYear()} ${esc(sn)}. ${t('rights')}.</p></div>`;
   updateBadge(false);
 }
 function setupGlobal() {

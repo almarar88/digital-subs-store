@@ -1,4 +1,4 @@
-/* Tazeed support chat — limited AI answers (store only) + complaint filing.
+/* Code store support chat — limited AI answers (store only) + complaint filing.
    AI: Cloudflare Worker proxy (STORE_CONFIG.chatUrl). Complaints: Supabase RPC file_complaint (insert-only for the public). */
 (() => {
 const C = window.STORE_CONFIG;
@@ -6,8 +6,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lang = () => (window.STORE && window.STORE.lang) || localStorage.getItem('ss_lang') || 'ar';
 const T = {
-  ar: { title: 'مساعد تزيد', sub: 'يجاوب عن المتجر ويسجّل الشكاوى', tip: 'تحتاج مساعدة؟', ph: 'اكتب سؤالك…', send: 'إرسال', close: 'إغلاق',
-    hello: 'هلا والله! أنا مساعد تزيد 👋\nأقدر أجاوبك عن منتجات المتجر وأسعاره وطريقة الطلب، وأسجّل لك أي شكوى وتوصل للإدارة مباشرة.',
+  ar: { title: 'مساعد متجر كود', sub: 'يجاوب عن المتجر ويسجّل الشكاوى', tip: 'تحتاج مساعدة؟', ph: 'اكتب سؤالك…', send: 'إرسال', close: 'إغلاق',
+    hello: 'هلا والله! أنا مساعد متجر كود 👋\nأقدر أجاوبك عن منتجات المتجر وأسعاره وطريقة الطلب، وأسجّل لك أي شكوى وتوصل للإدارة مباشرة.',
     note: 'مساعد آلي بإجابات محدودة — قد يخطئ. الأسعار والشروط النهائية يؤكدها المتجر.',
     chips: ['كيف أطلب؟', 'كم سعر نتفليكس؟', 'وش طرق الدفع؟', 'أبي أقدّم شكوى'],
     cTitle: 'تسجيل شكوى', cHint: 'توصل شكواك لإدارة المتجر مباشرة.', name: 'الاسم', phone: 'رقم الجوال (واتساب)', order: 'رقم الطلب (اختياري)', msg: 'وش المشكلة؟',
@@ -15,8 +15,8 @@ const T = {
     done: 'تم تسجيل شكواك ✅', doneSub: 'رقمها المرجعي:', doneNext: 'وصلت لإدارة المتجر، وبيتواصلون معك على رقمك. احتفظ بالرقم للمتابعة.',
     eName: 'اكتب اسمك', ePhone: 'رقم الجوال غير صحيح', eMsg: 'اكتب تفاصيل المشكلة (5 أحرف على الأقل)', eMany: 'سجلت شكاوى كثيرة خلال ساعة، جرّب لاحقاً.', eGen: 'تعذّر الإرسال، حاول مرة ثانية.',
     cancelled: 'تم إلغاء تسجيل الشكوى. إذا احتجت شي ثاني أنا هنا.', wa: 'تواصل عبر واتساب', offline: 'ما قدرت أوصل للمساعد الحين. تقدر تسجل شكوى من الزر تحت.', },
-  en: { title: 'Tazeed Assistant', sub: 'Store questions & complaints', tip: 'Need help?', ph: 'Type your question…', send: 'Send', close: 'Close',
-    hello: 'Hi! I’m the Tazeed assistant 👋\nI can answer questions about our products, prices and how to order — and log any complaint straight to the store team.',
+  en: { title: 'Code Store Assistant', sub: 'Store questions & complaints', tip: 'Need help?', ph: 'Type your question…', send: 'Send', close: 'Close',
+    hello: 'Hi! I’m the Code store assistant 👋\nI can answer questions about our products, prices and how to order — and log any complaint straight to the store team.',
     note: 'Automated assistant with limited answers — it can make mistakes. The store confirms final prices and terms.',
     chips: ['How do I order?', 'Netflix price?', 'Payment methods?', 'File a complaint'],
     cTitle: 'File a complaint', cHint: 'It goes straight to the store team.', name: 'Name', phone: 'Mobile (WhatsApp)', order: 'Order number (optional)', msg: 'What went wrong?',

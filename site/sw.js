@@ -1,6 +1,6 @@
 // Network-first service worker (keeps the store fresh; offline fallback for the shell only)
-const V = 'subs-1.1.0';
-const SHELL = ['./', 'index.html', 'assets/styles.css?v=1.1.0', 'assets/app.js?v=1.1.0', 'assets/icons.js?v=1.1.0', 'assets/config.js?v=1.1.0', 'assets/chat.js?v=1.1.0', 'data/sample.json'];
+const V = 'subs-1.2.0';
+const SHELL = ['./', 'index.html', 'assets/styles.css?v=1.2.0', 'assets/app.js?v=1.2.0', 'assets/icons.js?v=1.2.0', 'assets/config.js?v=1.2.0', 'assets/chat.js?v=1.2.0', 'data/sample.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

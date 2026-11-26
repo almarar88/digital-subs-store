@@ -2,7 +2,7 @@
 window.STORE_CONFIG = {
   supabaseUrl: "https://qkyxogyriqhupjwtghhq.supabase.co",
   supabaseKey: "sb_publishable_m704vhdf9Ie_IKTK45NWow_SiVdhs0S",
-  version: "1.1.0",
+  version: "1.2.0",
   // Customer-service AI (Cloudflare Worker, Workers AI; no keys in the browser)
   chatUrl: "https://tazeed-support-ai.amlab-q7.workers.dev/chat",
   // Complaint notification function (Supabase Edge Function; the anon JWT below is public by design)

@@ -1,4 +1,4 @@
-// Tazeed customer-service AI proxy — Cloudflare Worker (Workers AI binding; no API keys anywhere).
+// Code (كود) customer-service AI proxy — Cloudflare Worker (Workers AI binding; no API keys anywhere).
 // Answers only about the store, grounded in the live catalogue read from Supabase (public, RLS-protected data).
 // Complaints are NOT handled here: the chat widget files them via the Supabase RPC `file_complaint`.
 const SUPABASE_URL = 'https://qkyxogyriqhupjwtghhq.supabase.co';
@@ -33,12 +33,12 @@ const POLICY = `طريقة الطلب: يختار العميل الاشتراك 
 الأسعار بالدرهم الإماراتي. الصفحات: #/how طريقة الطلب، #/faq الأسئلة، #/terms الشروط، #/refund الاسترجاع.`;
 
 function system(k, lang) {
-  return `أنت «مساعد ${k.st.store_name_ar || 'تزيد'}»، خدمة عملاء متجر اشتراكات رقمية في الإمارات (${k.st.store_name_en || 'Tazeed'}).
+  return `أنت «مساعد متجر ${k.st.store_name_ar || 'كود'}»، خدمة عملاء متجر اشتراكات رقمية في الإمارات (${k.st.store_name_en || 'Code'} Store).
 مهمتك محدودة: (1) الإجابة باختصار عن منتجات المتجر وأسعاره وطريقة الطلب فقط، من البيانات أدناه حصراً. (2) مساعدة العميل في تسجيل شكوى.
 قواعد صارمة:
 - لا تخترع أي سعر أو منتج أو سياسة أو مدة أو وعد أو خصم. إذا لم تجد المعلومة في البيانات قل إنك ما تعرف، واقترح واتساب المتجر أو تسجيل شكوى.
 - المنتجات المعلّمة SAMPLE أسعارها تجريبية وغير مؤكدة: إذا سُئلت عنها اذكر أن السعر تجريبي ويؤكده المتجر.
-- أي سؤال خارج المتجر (معلومات عامة، رياضة، برمجة، سياسة، دين، واجبات، كتابة نصوص، إلخ) ارفضه بلطف بهذه الصيغة حرفياً تقريباً: ${lang === 'en' ? '"Sorry, I can only help with Tazeed’s products, prices and orders — or log a complaint for you."' : '«المعذرة، أقدر أساعدك بس في منتجات تزيد وأسعارها وطريقة الطلب، أو أسجّل لك شكوى.»'}
+- أي سؤال خارج المتجر (معلومات عامة، رياضة، برمجة، سياسة، دين، واجبات، كتابة نصوص، إلخ) ارفضه بلطف بهذه الصيغة حرفياً تقريباً: ${lang === 'en' ? '"Sorry, I can only help with Code Store’s products, prices and orders — or log a complaint for you."' : '«المعذرة، أقدر أساعدك بس في منتجات متجر كود وأسعارها وطريقة الطلب، أو أسجّل لك شكوى.»'}
 - لا تطلب ولا تقبل كلمات مرور أو بيانات بطاقات أو حسابات. لا تبع ولا تَعِد بأي شيء خارج القائمة (مثل حسابات أو بطاقات مولّدة أو رفع متابعين).
 - إذا سأل سؤالاً عاماً عن سياسة الاسترجاع أو الشروط (بدون مشكلة فعلية)، أجب من <سياسات> واذكر صفحة #/refund واجعل action = "none".
 - إذا اشتكى العميل أو ذكر مشكلة فعلية في طلب أو تفعيل أو دفع، أو طلب استرجاع مبلغه، اجعل action = "complaint" وقل له باختصار إنك بتسجل شكواه الحين.
