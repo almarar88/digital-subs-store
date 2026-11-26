@@ -69,7 +69,7 @@ async function load() {
   } catch (e) {
     console.warn('DB unreachable, using bundled sample data', e);
     const d = await fetch('data/sample.json').then(r => r.json());
-    S.settings = { store_name_ar: 'متجر الاشتراكات', store_name_en: 'Subs Store', show_sample_banner: true, whatsapp: '' };
+    S.settings = { store_name_ar: 'تزيد', store_name_en: 'Tazeed', show_sample_banner: true, whatsapp: '' };
     S.cats = d.categories; S.products = d.products; S.offline = true;
   }
   S.products.forEach(p => { p.plans = (p.plans || []).filter(x => x.active !== false).sort((a, b) => a.sort - b.sort); });
@@ -193,7 +193,7 @@ function bindProduct(slug) {
   $('#qp').onclick = () => { q = Math.min(10, q + 1); upd(); };
   $('#addBtn').onclick = add;
   upd();
-  const io = new IntersectionObserver(([e]) => $('#mbar').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0));
+  const io = new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; $('#mbar').classList.toggle('on', on); document.body.classList.toggle('mbar-on', on); });
   io.observe($('#addBtn'));
 }
 function fly(from, bg) {
@@ -311,7 +311,8 @@ const notFound = () => `<div class="wrap empty" style="padding:100px 0"><h1 styl
 function chrome() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   const sn = L(S.settings, 'store_name'); document.title = sn;
-  $('#brandName').textContent = sn; $('#logoI').innerHTML = icon('bag', 17);
+  const isTz = /^tazeed$/i.test(S.settings.store_name_en || '');
+  $('#brandName').innerHTML = isTz ? window.BRAND.wordmark : esc(sn);
   $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
   $('#themeBtn').innerHTML = icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', 20);
   $('#searchBtn').innerHTML = icon('search', 20); $('#menuBtn').innerHTML = icon('menu', 22);
@@ -327,11 +328,11 @@ function chrome() {
   $('#footer').innerHTML = `<div class="cols"><div><h5>${t('store')}</h5><a href="#/all">${t('all')}</a>${S.cats.slice(0, 4).map(c => `<a href="#/c/${c.id}">${esc(L(c, 'name'))}</a>`).join('')}</div>
    <div><h5>${t('support')}</h5><a href="#/how">${t('how')}</a><a href="#/faq">${t('faq')}</a>${S.settings.whatsapp ? `<a href="${waLink(S.settings.whatsapp, '')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
    <div><h5>${t('legal')}</h5><a href="#/terms">${t('terms')}</a><a href="#/refund">${t('refund')}</a></div></div>
-   <div class="legal"><p>${t('footerNote')}</p><p style="margin-top:6px">© ${new Date().getFullYear()} ${esc(sn)}. ${t('rights')}.</p></div>`;
+   <div class="legal">${/^tazeed$/i.test(S.settings.store_name_en || '') ? `<div class="foot-logo">${window.BRAND.lockup}</div>` : ''}<p>${t('footerNote')}</p><p style="margin-top:6px">© ${new Date().getFullYear()} ${esc(sn)}. ${t('rights')}.</p></div>`;
   updateBadge(false);
 }
 function setupGlobal() {
-  $('#langBtn').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('ss_lang', lang); chrome(); render(); };
+  $('#langBtn').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('ss_lang', lang); chrome(); render(); window.dispatchEvent(new Event('store:lang')); };
   $('#themeBtn').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('ss_theme', d.dataset.theme); $('#themeBtn').innerHTML = icon(d.dataset.theme === 'dark' ? 'sun' : 'moon', 20); };
   const dr = $('#drawer'); $('#menuBtn').onclick = () => dr.classList.add('open'); $('#drawerX').onclick = () => dr.classList.remove('open'); dr.onclick = e => { if (e.target.tagName === 'A') dr.classList.remove('open'); };
   const ov = $('#searchOv'), si = $('#searchIn');
@@ -348,7 +349,7 @@ function setupGlobal() {
 function render() {
   const h = location.hash.replace(/^#/, '') || '/'; const [path, qs] = h.split('?'); const parts = path.split('/').filter(Boolean);
   const params = new URLSearchParams(qs || '');
-  app.onclick = null; $('#mbar').classList.remove('on'); $('#mbar').innerHTML = '';
+  app.onclick = null; $('#mbar').classList.remove('on'); document.body.classList.remove('mbar-on'); $('#mbar').innerHTML = '';
   let html, bind;
   switch (parts[0]) {
     case undefined: html = home(); break;
@@ -370,6 +371,8 @@ function render() {
 (async () => {
   app.innerHTML = `<div class="wrap" style="padding:40px 0"><div class="grid">${'<div class="skel"></div>'.repeat(4)}</div></div>`;
   await load(); setupGlobal(); chrome(); render();
+  window.STORE = { get lang() { return lang; }, settings: S.settings, products: S.products };
+  window.dispatchEvent(new Event('store:ready'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 })();

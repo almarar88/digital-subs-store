@@ -7,8 +7,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const adm = $('#adm'); const money = n => `${Number(n).toLocaleString('en-AE', {maximumFractionDigits: 2})} د.إ`;
 const STATUS = { pending: 'جديد', confirmed: 'مؤكد', paid: 'مدفوع', delivered: 'تم التسليم', cancelled: 'ملغي', refunded: 'مسترجع' };
 const ICONS_LIST = ['play', 'music', 'game', 'spark', 'brush', 'chat', 'doc', 'shield', 'tv', 'bolt', 'globe', 'lock', 'bag'];
-let tab = 'orders', D = { orders: [], products: [], cats: [], settings: {} };
-$('#logoI').innerHTML = icon('bag', 17);
+let tab = location.hash === '#complaints' ? 'complaints' : 'orders', D = { orders: [], products: [], cats: [], settings: {}, complaints: [] };
+const CSTATUS = { new: 'جديدة', in_progress: 'قيد المعالجة', resolved: 'تم الحل' };
+$('#logoI').innerHTML = window.BRAND.wordmark;
 function toast(m, ic = 'check') { const el = $('#toast'); el.innerHTML = icon(ic, 18) + `<span>${esc(m)}</span>`; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2400); }
 const fail = e => { console.error(e); toast('خطأ: ' + (e.message || e), 'close'); };
 const modal = $('#modal'); const openSheet = h => { $('#sheet').innerHTML = h; modal.classList.add('open'); }; const closeSheet = () => modal.classList.remove('open');
@@ -33,23 +34,26 @@ function loginView(msg = '') {
     if (error) { $('#lerr').textContent = 'بيانات الدخول غير صحيحة.'; $('#lbtn').disabled = false; return; } boot(); };
 }
 async function loadAll() {
-  const [o, p, c, s] = await Promise.all([
+  const [o, p, c, s, q] = await Promise.all([
     sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300),
     sb.from('products').select('*,plans(*)').order('sort'),
     sb.from('categories').select('*').order('sort'),
-    sb.from('settings').select('*').eq('id', 1).single()]);
-  for (const r of [o, p, c, s]) if (r.error) throw r.error;
-  D.orders = o.data; D.products = p.data; D.cats = c.data; D.settings = s.data;
+    sb.from('settings').select('*').eq('id', 1).single(),
+    sb.from('complaints').select('*').order('created_at', { ascending: false }).limit(300)]);
+  for (const r of [o, p, c, s, q]) if (r.error) throw r.error;
+  D.orders = o.data; D.products = p.data; D.cats = c.data; D.settings = s.data; D.complaints = q.data;
   D.products.forEach(x => x.plans.sort((a, b) => a.sort - b.sort));
 }
 const reload = async () => { await loadAll(); draw(); };
 
 /* ---- layout ---- */
 function draw() {
-  const tabs = [['orders', 'الطلبات'], ['products', 'المنتجات'], ['cats', 'الأقسام'], ['settings', 'الإعدادات']];
+  const nNew = D.complaints.filter(c => c.status === 'new').length;
+  const tabs = [['orders', 'الطلبات'], ['complaints', 'الشكاوى' + (nNew ? ` <span class="nb">${nNew}</span>` : '')], ['products', 'المنتجات'], ['cats', 'الأقسام'], ['settings', 'الإعدادات']];
   adm.innerHTML = `<div class="tabs">${tabs.map(([k, l]) => `<button class="chip ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div><div id="pane"></div>`;
-  $$('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
-  ({ orders, products, cats, settings })[tab]();
+  $$('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', tab === 'complaints' ? '#complaints' : '#'); draw(); });
+  document.title = (nNew ? `(${nNew}) ` : '') + 'لوحة التحكم — تزيد';
+  ({ orders, complaints, products, cats, settings })[tab]();
 }
 
 /* ---- orders ---- */
@@ -78,6 +82,32 @@ function orderSheet(o) {
   $('#osave').onclick = async () => { const st = $('#ost').value;
     const { error } = await sb.from('orders').update({ status: st, admin_note: $('#onote').value, payment_status: ['paid', 'delivered'].includes(st) ? 'paid' : st === 'refunded' ? 'refunded' : o.payment_status }).eq('id', o.id);
     if (error) return fail(error); closeSheet(); toast('تم الحفظ'); reload(); };
+}
+
+/* ---- complaints ---- */
+function complaints() {
+  const by = s => D.complaints.filter(c => c.status === s).length;
+  $('#pane').innerHTML = `<div class="stats"><div class="stat"><small>جديدة</small><b>${by('new')}</b></div><div class="stat"><small>قيد المعالجة</small><b>${by('in_progress')}</b></div><div class="stat"><small>تم الحل</small><b>${by('resolved')}</b></div><div class="stat"><small>الكل</small><b>${D.complaints.length}</b></div></div>
+   <div class="filters"><select class="sel" id="cf2"><option value="">كل الحالات</option>${Object.entries(CSTATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><button class="chip" id="cref">تحديث</button></div>
+   <p class="help" style="margin-bottom:12px">تصل الشكاوى من مساعد الدردشة في المتجر. التنبيه الفوري (إيميل/تيليجرام) يعمل بعد ضبطه — انظر README.</p>
+   <div class="list" id="clist"></div>`;
+  const paint = () => { const f = $('#cf2').value; const cs = D.complaints.filter(c => !f || c.status === f);
+    $('#clist').innerHTML = cs.length ? cs.map(c => `<button class="item" data-c="${c.id}" style="text-align:start;width:100%;flex-wrap:wrap"><div class="bd"><b>#${c.ref_no} · ${esc(c.customer_name)}</b><small dir="ltr">${esc(c.phone)}</small> <small>· ${new Date(c.created_at).toLocaleString('ar-AE', { timeZone: 'Asia/Dubai' })}${c.order_ref ? ' · طلب ' + esc(c.order_ref) : ''}</small><div class="cmsg">${esc(c.message.length > 160 ? c.message.slice(0, 160) + '…' : c.message)}</div></div><span class="st ${c.status}">${CSTATUS[c.status]}</span></button>`).join('') : `<div class="empty">لا توجد شكاوى.</div>`;
+    $$('[data-c]').forEach(b => b.onclick = () => complaintSheet(D.complaints.find(c => c.id === b.dataset.c))); };
+  $('#cf2').onchange = paint; $('#cref').onclick = () => reload().then(() => toast('تم التحديث')).catch(fail); paint();
+}
+function complaintSheet(c) {
+  const wa = `https://wa.me/${c.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`مرحباً ${c.customer_name}، بخصوص شكواك رقم #${c.ref_no}`)}`;
+  openSheet(`<h2>شكوى #${c.ref_no}<button class="nbtn" id="cx">${icon('close', 20)}</button></h2>
+   <p><b>${esc(c.customer_name)}</b> · <span dir="ltr">${esc(c.phone)}</span>${c.order_ref ? ` · طلب <b>${esc(c.order_ref)}</b>` : ''}</p>
+   <p class="help">${new Date(c.created_at).toLocaleString('ar-AE', { timeZone: 'Asia/Dubai' })} (توقيت الإمارات) · ${c.lang === 'en' ? 'English' : 'عربي'}${c.notified_at ? ' · أُرسل تنبيه' : ''}</p>
+   <div class="cmsg" style="background:var(--bg2)">${esc(c.message)}</div>
+   <label class="lb">الحالة</label><select class="field" id="cst">${Object.entries(CSTATUS).map(([k, v]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+   <label class="lb">ملاحظات داخلية</label><textarea class="field" id="cnote">${esc(c.admin_note || '')}</textarea>
+   <div class="actions"><button class="btn" id="csave">حفظ</button><a class="btn wa" target="_blank" rel="noopener" href="${wa}">${icon('wa', 18)} رد على واتساب</a><button type="button" class="btn red" id="cdel">${icon('trash', 18)} حذف</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#csave').onclick = async () => { const { error } = await sb.from('complaints').update({ status: $('#cst').value, admin_note: $('#cnote').value }).eq('id', c.id); if (error) return fail(error); closeSheet(); toast('تم الحفظ'); reload(); };
+  $('#cdel').onclick = async () => { if (!confirm('حذف الشكوى نهائياً؟')) return; const { error } = await sb.from('complaints').delete().eq('id', c.id); if (error) return fail(error); closeSheet(); toast('تم الحذف'); reload(); };
 }
 
 /* ---- products ---- */
